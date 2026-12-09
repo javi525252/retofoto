@@ -8,7 +8,7 @@
 
 const { schedule } = require("@netlify/functions");
 const { createClient } = require("@supabase/supabase-js");
-const { llamarIA, enviarPush } = require("./_reto.js");
+const { llamarIA, enviarPush } = require("./_reto.cjs");
 
 function hoyISO() {
   const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" });

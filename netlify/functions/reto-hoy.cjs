@@ -5,7 +5,7 @@
 // de que el cron sea perfecto.
 
 const { createClient } = require("@supabase/supabase-js");
-const { llamarIA, enviarPush } = require("./_reto.js");
+const { llamarIA, enviarPush } = require("./_reto.cjs");
 
 function hoyISO() {
   // Fecha "de hoy" en referencia a España (Europe/Madrid), no en UTC del servidor,

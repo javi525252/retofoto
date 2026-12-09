@@ -13,9 +13,9 @@ la IA (la clave nunca llega al navegador).
 src/App.jsx                        Toda la app: login, grupos, reto del día, feed
 src/lib/supabase.js                Cliente de Supabase
 src/lib/image.js                   Compresión de fotos en el dispositivo
-netlify/functions/_reto.js         Prompt del reto + sorteo de variedad
-netlify/functions/reto-hoy.js      Da el reto de hoy (lo genera si no existe aún)
-netlify/functions/generar-reto.js  Programada: genera el reto por adelantado cada mañana
+netlify/functions/_reto.cjs        Prompt del reto + sorteo de variedad
+netlify/functions/reto-hoy.cjs     Da el reto de hoy (lo genera si no existe aún)
+netlify/functions/generar-reto.cjs Programada: genera el reto por adelantado cada mañana
 supabase/schema.sql                Tablas, seguridad (RLS) y política del almacenamiento
 ```
 
@@ -146,13 +146,13 @@ falta segmentar por grupo.
 
 ## Ajustes rápidos
 
-- **Horario del reto**: la función programada `generar-reto.js` corre a las 08:00 UTC.
+- **Horario del reto**: la función programada `generar-reto.cjs` corre a las 08:00 UTC.
   Cámbialo editando el cron al final del archivo (`schedule("0 8 * * *", handler)`).
-  No es crítico: si por lo que sea no corre, `reto-hoy.js` genera el reto igualmente en
+  No es crítico: si por lo que sea no corre, `reto-hoy.cjs` genera el reto igualmente en
   cuanto el primero abra la app ese día.
 - **Duración del reto personal**: `VENTANA_SEGUNDOS` en `src/App.jsx` (120 por defecto).
 - **Variedad de retos**: listas `CATEGORIAS`, `FORMATOS`, `TONOS`, `RESTRICCIONES` en
-  `netlify/functions/_reto.js`. Añade líneas para más variedad; la IA además consulta
+  `netlify/functions/_reto.cjs`. Añade líneas para más variedad; la IA además consulta
   los últimos 60 retos para no repetirse.
 - **Cuántos avatares hay para elegir**: `EMOJIS_AVATAR` en `src/App.jsx`.
 
