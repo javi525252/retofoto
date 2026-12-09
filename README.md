@@ -115,6 +115,13 @@ Si añades estas funciones a un proyecto ya desplegado, ejecuta una vez
 `supabase/migracion_2_interaccion.sql` en el SQL Editor de Supabase (no borra nada, solo añade
 las tablas y sus políticas).
 
+## Grupos cerrados (migración 3)
+
+Ejecuta una vez `supabase/migracion_3_privacidad.sql` en el SQL Editor de Supabase. Con ella
+solo ves los grupos en los que estás, para entrar en otro hace falta su código (lo comprueba
+la función `unirme_con_codigo`) y solo ves los perfiles de quien comparte grupo contigo.
+Publica primero la app y después ejecuta el SQL: la app sabe unirse de las dos formas.
+
 ## Notificaciones push (OneSignal)
 
 Aviso al móvil de "ya está el reto de hoy" en cuanto se genera, sin depender de que

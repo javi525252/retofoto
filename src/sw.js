@@ -2,7 +2,7 @@
 // worker de OneSignal para las notificaciones push, en un único archivo
 // (los navegadores solo permiten un service worker activo por sitio).
 
-importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDKWorker.js");
+importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
 import { precacheAndRoute } from "workbox-precaching";
 

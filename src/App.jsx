@@ -425,16 +425,31 @@ function ListaGrupos({ grupos, perfil, error, aviso, setError, setAviso, onEntra
     if (!codigo) return;
     setUniendo(true);
     setError("");
-    const { data: grupo, error: e1 } = await supabase.from("grupos").select("*").eq("codigo", codigo).maybeSingle();
-    if (e1 || !grupo) {
+    // El servidor comprueba el código: los grupos ajenos no se pueden listar.
+    const { data: filas, error: e1 } = await supabase.rpc("unirme_con_codigo", { c: codigo });
+    let grupo = filas?.[0];
+    if (e1?.code === "PGRST202") {
+      // La base de datos aún no tiene la función nueva (migracion_3): forma antigua
+      const { data: g } = await supabase.from("grupos").select("*").eq("codigo", codigo).maybeSingle();
+      const { error: e2 } = g ? await supabase.from("miembros").insert({ grupo_id: g.id, user_id: perfil.id }) : {};
+      grupo = g && { ...g, ya_miembro: e2?.code === "23505" };
+      if (e2 && e2.code !== "23505") {
+        setUniendo(false);
+        setError(e2.message);
+        return;
+      }
+    } else if (e1) {
       setUniendo(false);
+      setError(e1.message);
+      return;
+    }
+    setUniendo(false);
+    if (!grupo) {
       setError("No existe ningún grupo con ese código.");
       return;
     }
-    const { error: e2 } = await supabase.from("miembros").insert({ grupo_id: grupo.id, user_id: perfil.id });
-    setUniendo(false);
-    if (e2) {
-      setError(e2.code === "23505" ? "Ya eres miembro de ese grupo." : e2.message);
+    if (grupo.ya_miembro) {
+      setError("Ya eres miembro de ese grupo.");
       return;
     }
     setCodigoUnirse("");
@@ -943,7 +958,7 @@ function Ranking({ grupo, onVolver }) {
         const aTiempo = typeof en.segundos_tardados !== "number" || en.segundos_tardados <= VENTANA_SEGUNDOS;
         const uid = en.user_id;
         if (!porUsuario[uid]) {
-          porUsuario[uid] = { nombre: en.profiles?.nombre, emoji: en.profiles?.emoji_avatar, puntos: 0, fotos: 0 };
+          porUsuario[uid] = { nombre: en.profiles?.nombre || "Antiguo miembro", emoji: en.profiles?.emoji_avatar, puntos: 0, fotos: 0 };
         }
         porUsuario[uid].puntos += aTiempo ? 15 : 5;
         porUsuario[uid].fotos += 1;
@@ -1062,15 +1077,6 @@ function AjustesGrupo({ grupo, perfil, onVolver, onSalido }) {
             {avisoPush && <p className="privacy">{avisoPush}</p>}
           </div>
         )}
-
-        <p className="privacy" style={{ opacity: 0.6, fontSize: 11, wordBreak: "break-all" }}>
-          debug: appId="{String(window.ONESIGNAL_APP_ID)}" configurado=
-          {String(notificacionesConfiguradas())} OneSignalSDK=
-          {typeof window.OneSignal} swController=
-          {String(!!navigator.serviceWorker?.controller)} notifSoportado=
-          {String(typeof Notification !== "undefined")} permiso=
-          {typeof Notification !== "undefined" ? Notification.permission : "n/a"}
-        </p>
 
         <p className="label">Miembros</p>
         <section className="examples">
